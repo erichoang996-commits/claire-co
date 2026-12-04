@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị · CLAIRE & CO.</title>
+<link rel="icon" href="/images/monogram.webp">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<header class="admin-header"><a href="/">← Cửa hàng</a><a class="brand" href="/"><img src="/images/wordmark.webp" alt="CLAIRE & CO."></a></header>
+<main class="admin">
+<h1>Quản lý sản phẩm</h1>
+<div class="admin-layout">
+<section aria-label="Danh sách sản phẩm"><button class="primary" id="new" type="button">+ Thêm sản phẩm</button><div id="admin-products"></div></section>
+<form id="editor">
+<h2 id="editor-title">Thêm sản phẩm</h2>
+<label>Tên tiếng Việt<input name="vi" required maxlength="120"></label>
+<label>Tên tiếng Anh<input name="en" required maxlength="120"></label>
+<label>Danh mục<select name="category"><option value="men">Nam</option><option value="women">Nữ</option><option value="kids">Trẻ em</option><option value="sleepwear">Đồ ngủ</option></select></label>
+<label>Giá (₫)<input name="price" type="number" min="1" max="100000000" required></label>
+<fieldset><legend>Kích cỡ Việt Nam</legend><label><input name="sizes" type="checkbox" value="S" checked> S</label><label><input name="sizes" type="checkbox" value="M" checked> M</label><label><input name="sizes" type="checkbox" value="L" checked> L</label></fieldset>
+<label>Đường dẫn ảnh<input name="image" placeholder="https://…" maxlength="1500"></label>
+<label>Mật khẩu quản trị<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit">Lưu sản phẩm</button>
+<p id="admin-status" role="status"></p>
+</form>
+</div>
+</main>
+</body>
+</html>

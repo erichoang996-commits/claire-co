@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "vi": "Áo thun Oversize",
+    "en": "Oversized Tee",
+    "category": "men",
+    "price": 420000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/tee.webp"
+  },
+  {
+    "id": 2,
+    "vi": "Áo hoodie dáng ngắn",
+    "en": "Cropped Zip Hoodie",
+    "category": "women",
+    "price": 790000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/hoodie.webp"
+  },
+  {
+    "id": 3,
+    "vi": "Bộ nỉ trẻ em",
+    "en": "Kids’ Fleece Set",
+    "category": "kids",
+    "price": 490000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/kids.webp"
+  },
+  {
+    "id": 4,
+    "vi": "Bộ ngủ màu kem",
+    "en": "Ivory Pajama Set",
+    "category": "sleepwear",
+    "price": 620000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/ivory.webp"
+  },
+  {
+    "id": 5,
+    "vi": "Bộ ngủ xanh khói",
+    "en": "Slate Pajama Set",
+    "category": "sleepwear",
+    "price": 620000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/slate.webp"
+  }
+]

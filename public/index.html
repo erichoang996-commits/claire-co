@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CLAIRE & CO. — Thời trang đường phố và đồ ngủ.">
+<title>CLAIRE & CO. — Streetwear & Sleepwear</title>
+<link rel="icon" href="./images/monogram.webp">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./store.js"></script>
+</head>
+<body>
+<div class="announcement" data-copy="announcement">THỜI TRANG ĐƯỜNG PHỐ & ĐỒ NGỦ</div>
+<header class="site-header">
+  <nav aria-label="Danh mục"><a href="#collection" data-filter="all" data-copy="all">Tất cả</a><a href="#collection" data-filter="men" data-copy="men">Nam</a><a href="#collection" data-filter="women" data-copy="women">Nữ</a><a href="#collection" data-filter="kids" data-copy="kids">Trẻ em</a><a href="#collection" data-filter="sleepwear" data-copy="sleepwear">Đồ ngủ</a></nav>
+  <a class="brand" href="./" aria-label="CLAIRE & CO."><img src="./images/wordmark.webp" alt="CLAIRE & CO."></a>
+  <div class="tools"><button id="language" type="button" aria-label="Switch to English">VI <span>/</span> EN</button><button id="bag" type="button" aria-label="Giỏ hàng"><span data-copy="bag">Giỏ</span> (<span id="count">0</span>)</button></div>
+</header>
+<main>
+  <section class="hero">
+    <img src="./images/hero.webp" alt="">
+    <div class="hero-copy">
+      <p data-copy="heroTag">STREETWEAR / SLEEPWEAR</p>
+      <h1 data-copy="heroTitle">Từ phố<br>về nhà.</h1>
+      <a class="cta" href="#collection" data-filter="all" data-copy="explore">Khám phá bộ sưu tập ↗</a>
+    </div>
+  </section>
+  <section class="collection" id="collection">
+    <div class="collection-head"><h2 data-copy="collection">Bộ sưu tập</h2><div id="filters" class="filters" aria-label="Danh mục">
+      <button type="button" data-filter="all" data-copy="all" aria-pressed="true">Tất cả</button>
+      <button type="button" data-filter="men" data-copy="men" aria-pressed="false">Nam</button>
+      <button type="button" data-filter="women" data-copy="women" aria-pressed="false">Nữ</button>
+      <button type="button" data-filter="kids" data-copy="kids" aria-pressed="false">Trẻ em</button>
+      <button type="button" data-filter="sleepwear" data-copy="sleepwear" aria-pressed="false">Đồ ngủ</button>
+    </div></div>
+    <div id="products" class="products" aria-live="polite"></div>
+  </section>
+</main>
+<footer><img src="./images/monogram.webp" alt="CLAIRE & CO."><span>© CLAIRE & CO.</span><a id="admin-link" href="./admin" data-copy="admin">Quản trị</a></footer>
+<dialog id="bag-dialog"><div class="dialog-head"><h2 data-copy="bagTitle">Giỏ hàng</h2><form method="dialog"><button type="submit" aria-label="Đóng">×</button></form></div><div id="bag-items"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
