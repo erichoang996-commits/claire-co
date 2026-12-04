@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      catalog: ${{ steps.build.outputs.catalog }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,7 +22,10 @@ jobs:
         with:
           node-version: 24
       - run: npm run check
-      - run: node scripts/build-pages.mjs
+      - id: build
+        run: |
+          node scripts/build-pages.mjs
+          echo "catalog=$(basename dist-pages/catalog.*.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages
@@ -29,6 +34,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -37,3 +43,9 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - uses: actions/checkout@v4
+      - name: Verify public storefront
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_CATALOG: ${{ needs.build.outputs.catalog }}
+        run: node scripts/verify-pages.mjs

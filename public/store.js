@@ -252,7 +252,8 @@ for (const button of languageButtons) {
 get('bag').addEventListener('click', () => bagDialog.showModal());
 try {
   const staticCatalog = document.querySelector('meta[name="claire-static-catalog"]');
-  const response = await fetch(staticCatalog ? './catalog.json' : './api/products');
+  const catalogUrl = staticCatalog?.content === 'true' ? './catalog.json' : staticCatalog?.content;
+  const response = await fetch(catalogUrl || './api/products');
   if (!response.ok) throw new Error();
   products = await response.json();
 } catch {
