@@ -14,7 +14,28 @@
 <header class="site-header">
   <nav aria-label="Danh mục"><a href="#collection" data-filter="all" data-copy="all">Tất cả</a><a href="#collection" data-filter="men" data-copy="men">Nam</a><a href="#collection" data-filter="women" data-copy="women">Nữ</a><a href="#collection" data-filter="kids" data-copy="kids">Trẻ em</a><a href="#collection" data-filter="sleepwear" data-copy="sleepwear">Đồ ngủ</a></nav>
   <a class="brand" href="./" aria-label="CLAIRE & CO."><img src="./images/wordmark.webp" alt="CLAIRE & CO."></a>
-  <div class="tools"><button id="language" type="button" aria-label="Switch to English">VI <span>/</span> EN</button><button id="bag" type="button" aria-label="Giỏ hàng"><span data-copy="bag">Giỏ</span> (<span id="count">0</span>)</button></div>
+  <div class="tools">
+    <button class="language-button" type="button" data-language="vi" aria-label="Tiếng Việt" aria-pressed="true" lang="vi">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#da251d" d="M0 0h30v20H0z"/><path fill="#ff0" d="m15 4 1.35 4.15h4.36l-3.53 2.56 1.35 4.15L15 12.3l-3.53 2.56 1.35-4.15-3.53-2.56h4.36z"/></svg>
+      <span>VI</span>
+    </button>
+    <button class="language-button" type="button" data-language="en" aria-label="English" aria-pressed="false" lang="en">
+      <svg viewBox="0 0 60 30" aria-hidden="true">
+        <path fill="#012169" d="M0 0h60v30H0z"/>
+        <path stroke="#fff" stroke-width="6" d="m0 0 60 30m0-30L0 30"/>
+        <path fill="#c8102e" d="M0 0v2.24l25.53 12.76H30zm60 0h-4.47L30 12.76V15zm0 30v-2.24L34.47 15H30zM0 30h4.47L30 17.24V15z"/>
+        <path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/>
+        <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/>
+      </svg>
+      <span>EN</span>
+    </button>
+    <button id="bag" type="button" aria-labelledby="bag-label count" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10h18l-2 9H5l-2-9Zm3 0 4-6m8 6-4-6m-4 9v3m4-3v3"/>
+      </svg>
+      <span id="bag-label" class="visually-hidden" data-copy="bagTitle">Giỏ hàng</span><span id="count">0</span>
+    </button>
+  </div>
 </header>
 <main>
   <section class="hero">

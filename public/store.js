@@ -1,20 +1,21 @@
 const copy = {
   vi: {
     announcement: 'THỜI TRANG ĐƯỜNG PHỐ & ĐỒ NGỦ', all: 'Tất cả', men: 'Nam', women: 'Nữ', kids: 'Trẻ em', sleepwear: 'Đồ ngủ',
-    bag: 'Giỏ', bagTitle: 'Giỏ hàng', heroTitle: 'Từ phố\nvề nhà.', explore: 'Khám phá bộ sưu tập ↗',
+    bagTitle: 'Giỏ hàng', heroTitle: 'Từ phố\nvề nhà.', explore: 'Khám phá bộ sưu tập ↗',
     collection: 'Bộ sưu tập', admin: 'Quản trị', add: 'Thêm vào giỏ', size: 'Kích cỡ VN',
     empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', added: 'Đã thêm vào giỏ.',
     unavailable: 'Chưa có sản phẩm trong danh mục này.', error: 'Không tải được sản phẩm. Vui lòng thử lại.', close: 'Đóng'
   },
   en: {
     announcement: 'STREETWEAR & SLEEPWEAR', all: 'All', men: 'Men', women: 'Women', kids: 'Kids', sleepwear: 'Sleepwear',
-    bag: 'Bag', bagTitle: 'Shopping bag', heroTitle: 'From street\nto home.', explore: 'Explore the collection ↗',
+    bagTitle: 'Shopping bag', heroTitle: 'From street\nto home.', explore: 'Explore the collection ↗',
     collection: 'The collection', admin: 'Admin', add: 'Add to bag', size: 'VN size',
     empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', added: 'Added to your bag.',
     unavailable: 'No products in this collection yet.', error: 'Products could not be loaded. Please try again.', close: 'Close'
   }
 };
 const get = id => document.getElementById(id);
+const languageButtons = document.querySelectorAll('[data-language]');
 let language = localStorage.getItem('claire-language') === 'en' ? 'en' : 'vi';
 let bag = [];
 try {
@@ -111,9 +112,9 @@ function render() {
     const value = labels()[node.dataset.copy];
     if (value) node.textContent = value;
   }
-  get('language').setAttribute('aria-label', language === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt');
-  get('language').textContent = language === 'vi' ? 'VI / EN' : 'EN / VI';
-  get('bag').setAttribute('aria-label', labels().bagTitle);
+  for (const button of languageButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
   get('bag-dialog').querySelector('button').setAttribute('aria-label', labels().close);
   for (const button of get('filters').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === category));
@@ -125,11 +126,14 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
   category = button.dataset.filter;
   render();
 }));
-get('language').addEventListener('click', () => {
-  language = language === 'vi' ? 'en' : 'vi';
-  localStorage.setItem('claire-language', language);
-  render();
-});
+for (const button of languageButtons) {
+  button.addEventListener('click', () => {
+    if (button.dataset.language === language) return;
+    language = button.dataset.language;
+    localStorage.setItem('claire-language', language);
+    render();
+  });
+}
 get('bag').addEventListener('click', () => get('bag-dialog').showModal());
 try {
   const staticCatalog = document.querySelector('meta[name="claire-static-catalog"]');
