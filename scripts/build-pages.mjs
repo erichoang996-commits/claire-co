@@ -5,7 +5,7 @@ const source = new URL('public/', root);
 const output = new URL('dist-pages/', root);
 
 await mkdir(output, { recursive: true });
-for (const file of ['styles.css', 'store.js', 'images']) {
+for (const file of ['styles.css', 'store.js', 'information.js', 'about.html', 'legal.html', 'privacy.html', 'images']) {
   await cp(new URL(file, source), new URL(file, output), { recursive: true });
 }
 await cp(new URL('catalog.json', root), new URL('catalog.json', output));

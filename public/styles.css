@@ -57,7 +57,18 @@ button{background:none;border:0}
 .buy button:hover{background:#141414;color:white}
 footer{padding:22px 4vw;display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);font-size:12px}
 footer img{width:43px;height:32px;object-fit:contain}
-footer a{margin-left:auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-left:auto}
+.footer-links[hidden]{display:none}
+.footer-links a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}
+.information-page .admin-header{grid-template-columns:1fr auto}
+.information-page{display:flex;flex-direction:column;min-height:100vh}
+.information{width:min(720px,92vw);margin:clamp(36px,7vw,88px) auto;flex:1}
+.information h1{font-size:clamp(36px,6vw,65px);letter-spacing:-.06em;line-height:1.06;margin:0 0 38px}
+.information h2{font-size:20px;margin:0 0 8px}
+.information section+section{margin-top:26px}
+.information p{line-height:1.7;margin:0;color:#333}
+.information p a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){footer{flex-wrap:wrap}.footer-links{width:100%;margin-left:0;padding-top:6px}}
 dialog{border:1px solid var(--line);width:min(540px,calc(100% - 24px));padding:22px}
 dialog::backdrop{background:#0008}
 .dialog-head,.bag-row{display:flex;align-items:center;justify-content:space-between;gap:12px}

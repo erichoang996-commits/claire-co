@@ -81,7 +81,15 @@
     <div id="products" class="products" aria-live="polite"></div>
   </section>
 </main>
-<footer><img src="./images/monogram.webp" alt="CLAIRE & CO."><span>© CLAIRE & CO.</span><a id="admin-link" href="./admin" data-copy="admin">Quản trị</a></footer>
+<footer>
+  <img src="./images/monogram.webp" alt="CLAIRE & CO."><span>© CLAIRE & CO.</span>
+  <nav class="footer-links" id="footer-links" aria-label="Thông tin">
+    <a href="./about.html" data-copy="about">Về CLAIRE &amp; CO.</a>
+    <a href="./legal.html" data-copy="legal">Thông tin pháp lý</a>
+    <a href="./privacy.html" data-copy="privacy">Chính sách quyền riêng tư</a>
+    <a id="admin-link" href="./admin" data-copy="admin">Quản trị</a>
+  </nav>
+</footer>
 <dialog id="bag-dialog"><div class="dialog-head"><h2 data-copy="bagTitle">Giỏ hàng</h2><form method="dialog"><button type="submit" aria-label="Đóng">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
 </button></form></div><div id="bag-items"></div></dialog>

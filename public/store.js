@@ -3,7 +3,7 @@ const copy = {
     announcement: 'THỜI TRANG ĐƯỜNG PHỐ & ĐỒ NGỦ', all: 'Tất cả', men: 'Nam', women: 'Nữ', kids: 'Trẻ em', sleepwear: 'Đồ ngủ',
     bagTitle: 'Giỏ hàng', heroTitle: 'Từ phố\nvề nhà.', explore: 'Khám phá bộ sưu tập ↗',
     heroTag: 'NỮ / NAM / TRẺ EM / ĐỒ NGỦ', shopByCategory: 'Mua theo danh mục',
-    collection: 'Bộ sưu tập', admin: 'Quản trị', add: 'Thêm vào giỏ', size: 'Kích cỡ VN',
+    collection: 'Bộ sưu tập', admin: 'Quản trị', about: 'Về CLAIRE & CO.', legal: 'Thông tin pháp lý', privacy: 'Chính sách quyền riêng tư', add: 'Thêm vào giỏ', size: 'Kích cỡ VN',
     empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', added: 'Đã thêm vào giỏ.',
     unavailable: 'Chưa có sản phẩm trong danh mục này.', error: 'Không tải được sản phẩm. Vui lòng thử lại.', close: 'Đóng'
   },
@@ -11,7 +11,7 @@ const copy = {
     announcement: 'STREETWEAR & SLEEPWEAR', all: 'All', men: 'Men', women: 'Women', kids: 'Kids', sleepwear: 'Sleepwear',
     bagTitle: 'Shopping bag', heroTitle: 'From street\nto home.', explore: 'Explore the collection ↗',
     heroTag: 'WOMEN / MEN / KIDS / SLEEPWEAR', shopByCategory: 'Shop by category',
-    collection: 'The collection', admin: 'Admin', add: 'Add to bag', size: 'VN size',
+    collection: 'The collection', admin: 'Admin', about: 'About CLAIRE & CO.', legal: 'Legal', privacy: 'Privacy Policy', add: 'Add to bag', size: 'VN size',
     empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', added: 'Added to your bag.',
     unavailable: 'No products in this collection yet.', error: 'Products could not be loaded. Please try again.', close: 'Close'
   }
@@ -113,6 +113,7 @@ function saveBag() {
 }
 function render() {
   document.documentElement.lang = language;
+  get('footer-links').setAttribute('aria-label', language === 'vi' ? 'Thông tin' : 'Information');
   for (const node of document.querySelectorAll('[data-copy]')) {
     const value = labels()[node.dataset.copy];
     if (value) node.textContent = value;

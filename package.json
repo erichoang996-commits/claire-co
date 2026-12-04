@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
-  "scripts": { "start": "node server.mjs", "check": "node --check server.mjs && node --check public/store.js && node --check public/admin.js" }
+  "scripts": { "start": "node server.mjs", "check": "node --check server.mjs && node --check public/store.js && node --check public/admin.js && node --check public/information.js" }
 }

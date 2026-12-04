@@ -34,7 +34,8 @@ const update = db.prepare('UPDATE products SET vi=?,en=?,category=?,price=?,size
 const publicRoot = new URL('./public/', import.meta.url);
 const files = new Map([
   ['/', 'index.html'], ['/admin', 'admin.html'], ['/styles.css', 'styles.css'],
-  ['/store.js', 'store.js'], ['/admin.js', 'admin.js']
+  ['/store.js', 'store.js'], ['/admin.js', 'admin.js'], ['/information.js', 'information.js'],
+  ['/about.html', 'about.html'], ['/legal.html', 'legal.html'], ['/privacy.html', 'privacy.html']
 ]);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
