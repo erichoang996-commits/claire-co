@@ -60,7 +60,9 @@ function renderProducts() {
     const size = element('select');
     size.setAttribute('aria-label', labels().size + ' — ' + product[language]);
     for (const value of product.sizes) size.add(new Option(value, value));
-    form.append(size, element('button', labels().add));
+    const add = element('button', labels().add, 'icon-action');
+    add.prepend(get('add-icon').content.cloneNode(true));
+    form.append(size, add);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const existing = bag.find(item => item.id === product.id && item.size === size.value);
@@ -90,7 +92,8 @@ function renderBag() {
   }
   for (const { item, product } of valid) {
     const row = element('div', '', 'bag-row');
-    const remove = element('button', labels().remove);
+    const remove = element('button', labels().remove, 'icon-action');
+    remove.prepend(get('remove-icon').content.cloneNode(true));
     remove.addEventListener('click', () => {
       bag = bag.filter(entry => entry !== item);
       saveBag();
