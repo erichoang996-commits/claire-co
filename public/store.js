@@ -4,7 +4,7 @@ const copy = {
     bagTitle: 'Giỏ hàng', heroTitle: 'Từ phố\nvề nhà.', explore: 'Khám phá bộ sưu tập ↗',
     heroTag: 'NỮ / NAM / TRẺ EM / ĐỒ NGỦ', shopByCategory: 'Mua theo danh mục',
     collection: 'Bộ sưu tập', admin: 'Quản trị', about: 'Về CLAIRE & CO.', legal: 'Thông tin pháp lý', privacy: 'Chính sách quyền riêng tư', add: 'Thêm vào giỏ', size: 'Kích cỡ VN',
-    empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', quick: 'Xem nhanh', suggestion: 'Có thể bạn sẽ thích', continueShopping: 'Tiếp tục xem sản phẩm', increase: 'Tăng số lượng', decrease: 'Giảm số lượng',
+    empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', quick: 'Xem nhanh', garmentView: 'Xem ảnh trang phục', suggestion: 'Có thể bạn sẽ thích', continueShopping: 'Tiếp tục xem sản phẩm', increase: 'Tăng số lượng', decrease: 'Giảm số lượng',
     unavailable: 'Chưa có sản phẩm trong danh mục này.', error: 'Không tải được sản phẩm. Vui lòng thử lại.', close: 'Đóng'
   },
   en: {
@@ -12,7 +12,7 @@ const copy = {
     bagTitle: 'Shopping bag', heroTitle: 'From street\nto home.', explore: 'Explore the collection ↗',
     heroTag: 'WOMEN / MEN / KIDS / SLEEPWEAR', shopByCategory: 'Shop by category',
     collection: 'The collection', admin: 'Admin', about: 'About CLAIRE & CO.', legal: 'Legal', privacy: 'Privacy Policy', add: 'Add to bag', size: 'VN size',
-    empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', quick: 'Quick view', suggestion: 'You may also like', continueShopping: 'Continue browsing', increase: 'Increase quantity', decrease: 'Decrease quantity',
+    empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', quick: 'Quick view', garmentView: 'Show garment photo', suggestion: 'You may also like', continueShopping: 'Continue browsing', increase: 'Increase quantity', decrease: 'Decrease quantity',
     unavailable: 'No products in this collection yet.', error: 'Products could not be loaded. Please try again.', close: 'Close'
   }
 };
@@ -43,11 +43,15 @@ function element(tag, text, className) {
   return node;
 }
 
+function imageSource(source) {
+  return source.startsWith('/images/') ? '.' + source : source;
+}
+
 function productPhoto(product, className, describe = false) {
   const photo = element('div', '', className);
   if (product.image) {
     const image = element('img');
-    image.src = product.image.startsWith('/images/') ? '.' + product.image : product.image;
+    image.src = imageSource(product.image);
     image.alt = describe ? product[language] : '';
     image.loading = 'lazy';
     photo.append(image);
@@ -70,6 +74,32 @@ function quickButton(product, className) {
   return button;
 }
 
+function addModelPhoto(photo, product) {
+  if (!product.image || !product.modelImage) return;
+  const model = element('img', '', 'model-photo');
+  model.alt = '';
+  model.loading = 'lazy';
+  model.decoding = 'async';
+
+  const toggle = element('button', '', 'image-switch');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', labels().garmentView + ' — ' + product[language]);
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.prepend(get('image-switch-icon').content.cloneNode(true));
+  toggle.hidden = true;
+  toggle.addEventListener('click', () => {
+    const showGarment = photo.dataset.imageView !== 'garment';
+    photo.dataset.imageView = showGarment ? 'garment' : 'model';
+    toggle.setAttribute('aria-pressed', String(showGarment));
+  });
+  model.addEventListener('load', () => {
+    model.classList.add('is-loaded');
+    toggle.hidden = false;
+  }, { once: true });
+  model.src = imageSource(product.modelImage);
+  photo.append(model, toggle);
+}
+
 function renderProducts() {
   const grid = get('products');
   grid.replaceChildren();
@@ -78,6 +108,7 @@ function renderProducts() {
   for (const product of shown) {
     const card = element('article', '', 'product');
     const photo = productPhoto(product, 'product-photo');
+    addModelPhoto(photo, product);
     photo.append(quickButton(product, 'quick-trigger'));
     card.append(photo, productDetails(product, 'h3', 'product-detail'));
     grid.append(card);

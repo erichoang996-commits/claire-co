@@ -10,7 +10,8 @@
       "M",
       "L"
     ],
-    "image": "/images/tee.webp"
+    "image": "/images/tee.webp",
+    "modelImage": "/images/tee-model.webp"
   },
   {
     "id": 2,
@@ -23,7 +24,8 @@
       "M",
       "L"
     ],
-    "image": "/images/hoodie.webp"
+    "image": "/images/hoodie.webp",
+    "modelImage": "/images/hoodie-model.webp"
   },
   {
     "id": 3,
@@ -36,7 +38,8 @@
       "M",
       "L"
     ],
-    "image": "/images/kids.webp"
+    "image": "/images/kids.webp",
+    "modelImage": "/images/kids-model.webp"
   },
   {
     "id": 4,
@@ -49,7 +52,8 @@
       "M",
       "L"
     ],
-    "image": "/images/ivory.webp"
+    "image": "/images/ivory.webp",
+    "modelImage": "/images/ivory-model.webp"
   },
   {
     "id": 5,
@@ -62,7 +66,8 @@
       "M",
       "L"
     ],
-    "image": "/images/slate.webp"
+    "image": "/images/slate.webp",
+    "modelImage": "/images/slate-model.webp"
   },
   {
     "id": 6,
@@ -75,7 +80,8 @@
       "M",
       "L"
     ],
-    "image": "/images/women-utility.webp"
+    "image": "/images/women-utility.webp",
+    "modelImage": "/images/women-utility-model.webp"
   },
   {
     "id": 7,
@@ -88,7 +94,8 @@
       "M",
       "L"
     ],
-    "image": "/images/men-bomber.webp"
+    "image": "/images/men-bomber.webp",
+    "modelImage": "/images/men-bomber-model.webp"
   },
   {
     "id": 8,
@@ -101,7 +108,8 @@
       "M",
       "L"
     ],
-    "image": "/images/kids-oat.webp"
+    "image": "/images/kids-oat.webp",
+    "modelImage": "/images/kids-oat-model.webp"
   },
   {
     "id": 9,
@@ -114,6 +122,7 @@
       "M",
       "L"
     ],
-    "image": "/images/sleepwear-cloud.webp"
+    "image": "/images/sleepwear-cloud.webp",
+    "modelImage": "/images/sleepwear-cloud-model.webp"
   }
 ]

@@ -23,6 +23,18 @@
 <fieldset><legend>Kích cỡ Việt Nam</legend><label><input name="sizes" type="checkbox" value="S" checked> S</label><label><input name="sizes" type="checkbox" value="M" checked> M</label><label><input name="sizes" type="checkbox" value="L" checked> L</label></fieldset>
 <label>Đường dẫn ảnh<input name="image" placeholder="https://…" maxlength="1500"></label>
 <label>Mật khẩu quản trị<input name="password" type="password" autocomplete="current-password" required></label>
+<fieldset class="model-generator">
+  <legend>Ảnh người mẫu</legend>
+  <label>Ảnh trang phục (JPG, PNG, WebP)
+    <input name="garment" type="file" accept="image/jpeg,image/png,image/webp">
+  </label>
+  <p>Ảnh trang phục sẽ được gửi đến OpenAI để tạo ảnh minh họa. Kiểm tra ảnh trước khi lưu sản phẩm.</p>
+  <button id="generate-model" class="primary" type="button">Tạo ảnh mặc thử</button>
+  <div id="model-preview" hidden>
+    <img id="garment-preview" alt="Ảnh trang phục đã tải lên">
+    <img id="generated-preview" alt="Ảnh minh họa người mẫu mặc trang phục">
+  </div>
+</fieldset>
 <button class="primary" type="submit">Lưu sản phẩm</button>
 <p id="admin-status" role="status"></p>
 </form>

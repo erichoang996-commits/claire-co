@@ -49,6 +49,17 @@ button{background:none;border:0}
 .product{min-width:0}
 .product-photo{position:relative;aspect-ratio:1/1.06;background:#eeedeb}
 .product-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.product-photo .model-photo{position:absolute;inset:0;opacity:0;object-position:center 28%;pointer-events:none;transition:opacity .24s ease}
+.product-photo .model-photo.is-loaded{opacity:1}
+.product-photo[data-image-view=garment] .model-photo{opacity:0}
+@media(hover:hover) and (pointer:fine){
+ .product-photo:not([data-image-view]):hover .model-photo{opacity:0}
+}
+.image-switch{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:44px;height:44px;background:#fff;color:#141414}
+.image-switch[hidden]{display:none}
+.image-switch:hover,.image-switch[aria-pressed=true]{background:#141414;color:white}
+.image-switch svg{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.product-photo .model-photo{transition:none}}
 .product-detail{padding:12px 0}
 .product-detail h3,.product-detail p{font-size:14px;margin:0 0 5px}
 .product-detail p{color:#4a4a4a}
@@ -130,6 +141,12 @@ footer img{width:43px;height:32px;object-fit:contain}
 .admin form>label{display:grid;gap:6px;font-size:14px}
 .admin input:not([type=checkbox]),.admin select{padding:8px;border:1px solid var(--line);min-width:0}
 .admin fieldset{border:1px solid var(--line);display:flex;gap:14px;margin:0}
+.admin .model-generator{display:grid;gap:10px}
+.model-generator label{display:grid;gap:5px}
+.model-generator p{font-size:13px;line-height:1.5}
+#model-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#model-preview[hidden]{display:none}
+#model-preview img{width:100%;height:180px;object-fit:contain;background:#eeedeb}
 .admin .primary{justify-self:start;padding:10px 16px}
 .admin .primary:disabled{opacity:.55}
 @media(max-width:720px){

@@ -1,9 +1,10 @@
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateModelPhoto, readGarment } from './image-generation.mjs';
 
 const data = process.env.CLAIRE_DATA_DIR || new URL('./.data/', import.meta.url);
 const dataPath = (name) => join(data instanceof URL ? fileURLToPath(data) : data, name);
@@ -22,22 +23,28 @@ db.exec(`CREATE TABLE IF NOT EXISTS products (
   id INTEGER PRIMARY KEY, vi TEXT NOT NULL, en TEXT NOT NULL, category TEXT NOT NULL,
   price INTEGER NOT NULL, sizes TEXT NOT NULL, image TEXT NOT NULL
 ) STRICT`);
-const insert = db.prepare('INSERT INTO products (vi,en,category,price,sizes,image) VALUES (?,?,?,?,?,?)');
+if (!db.prepare("SELECT name FROM pragma_table_info('products') WHERE name = 'model_image'").get()) {
+  db.exec('ALTER TABLE products ADD COLUMN model_image TEXT');
+}
+const insert = db.prepare('INSERT INTO products (vi,en,category,price,sizes,image,model_image) VALUES (?,?,?,?,?,?,?)');
+const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
+const modelPhotos = new Map(catalog.map(({ image, modelImage }) => [image, modelImage]));
 if (!db.prepare('SELECT id FROM products LIMIT 1').get()) {
-  const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
   for (const { vi, en, category, price, sizes, image } of catalog) {
-    insert.run(vi, en, category, price, sizes.join(','), image);
+    insert.run(vi, en, category, price, sizes.join(','), image, null);
   }
 }
 const select = db.prepare('SELECT * FROM products ORDER BY id');
-const update = db.prepare('UPDATE products SET vi=?,en=?,category=?,price=?,sizes=?,image=? WHERE id=?');
+const update = db.prepare('UPDATE products SET vi=?,en=?,category=?,price=?,sizes=?,image=?,model_image=? WHERE id=?');
 const publicRoot = new URL('./public/', import.meta.url);
 const files = new Map([
   ['/', 'index.html'], ['/admin', 'admin.html'], ['/styles.css', 'styles.css'],
   ['/store.js', 'store.js'], ['/admin.js', 'admin.js'], ['/information.js', 'information.js'],
   ['/about.html', 'about.html'], ['/legal.html', 'legal.html'], ['/privacy.html', 'privacy.html']
 ]);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+const uploadPattern = /^\/media\/([a-f0-9-]{36}\.(?:jpg|png|webp))$/;
+const categories = ['men', 'women', 'kids', 'sleepwear'];
+const types = { '.jpg': 'image/jpeg', '.png': 'image/png', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const json = (res, status, body) => {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -53,23 +60,57 @@ async function readProduct(req) {
     text += chunk;
     if (Buffer.byteLength(text) > 8192) throw new Error('Dữ liệu quá dài.');
   }
-  const { vi, en, category, price, sizes, image = '' } = JSON.parse(text);
+  const { vi, en, category, price, sizes, image = '', modelImage = null } = JSON.parse(text);
   const validImage = typeof image === 'string' && image.length <= 1500 &&
-    (!image || /^\/images\/[\w-]+\.webp$/.test(image) || /^https:\/\/[^\s]+$/i.test(image));
+    (!image || /^\/images\/[\w-]+\.webp$/.test(image) || /^https:\/\/[^\s]+$/i.test(image) || uploadPattern.test(image));
   if (typeof vi !== 'string' || !vi.trim() || vi.length > 120 ||
       typeof en !== 'string' || !en.trim() || en.length > 120 ||
-      !['men', 'women', 'kids', 'sleepwear'].includes(category) ||
+      !categories.includes(category) ||
       !Number.isSafeInteger(price) || price < 1 || price > 100000000 ||
       !Array.isArray(sizes) || !sizes.length || sizes.some(size => !['S','M','L'].includes(size)) ||
-      !validImage) throw new Error('Kiểm tra tên, danh mục, giá, kích cỡ và ảnh.');
-  return [vi.trim(), en.trim(), category, price, ['S','M','L'].filter(size => sizes.includes(size)).join(','), image];
+      !validImage || (modelImage !== null && (typeof modelImage !== 'string' || !uploadPattern.test(modelImage)))) throw new Error('Kiểm tra tên, danh mục, giá, kích cỡ và ảnh.');
+  return [vi.trim(), en.trim(), category, price, ['S','M','L'].filter(size => sizes.includes(size)).join(','), image, modelImage];
 }
 createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https:; base-uri 'none'; frame-ancestors 'none'");
   const path = new URL(req.url, 'http://localhost').pathname;
   if (req.method === 'GET' && path === '/api/products') {
-    return json(res, 200, select.all().map(product => ({ ...product, sizes: product.sizes.split(',') })));
+    const products = select.all().map(({ model_image, ...product }) => ({
+      ...product, sizes: product.sizes.split(','), modelImage: model_image || modelPhotos.get(product.image)
+    }));
+    return json(res, 200, products);
+  }
+  if (req.method === 'POST' && path === '/api/model-photo') {
+    if (!authorized(req)) return json(res, 401, { error: 'Mật khẩu quản trị không đúng.' });
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) return json(res, 503, { error: 'Máy chủ chưa được cấu hình dịch vụ tạo ảnh.' });
+    const category = req.headers['x-product-category'];
+    if (!categories.includes(category)) return json(res, 400, { error: 'Danh mục không hợp lệ.' });
+    try {
+      const garment = await readGarment(req);
+      if (!garment) return json(res, 400, { error: 'Chọn ảnh JPG, PNG hoặc WebP, tối đa 10 MB.' });
+      const model = await generateModelPhoto(garment, category, apiKey);
+      const originalName = randomUUID() + '.' + garment.extension;
+      const modelName = randomUUID() + '.webp';
+      const media = dataPath('media');
+      mkdirSync(media, { recursive: true, mode: 0o700 });
+      writeFileSync(join(media, originalName), garment.bytes, { flag: 'wx', mode: 0o600 });
+      writeFileSync(join(media, modelName), model, { flag: 'wx', mode: 0o600 });
+      return json(res, 201, { image: '/media/' + originalName, modelImage: '/media/' + modelName });
+    } catch {
+      return json(res, 502, { error: 'Không thể tạo ảnh. Vui lòng thử lại sau.' });
+    }
+  }
+  const upload = uploadPattern.exec(path)?.[1];
+  if (req.method === 'GET' && upload) {
+    try {
+      const body = readFileSync(dataPath('media/' + upload));
+      res.writeHead(200, { 'Content-Type': types[extname(upload)] });
+      return res.end(body);
+    } catch (error) {
+      if (error.code !== 'ENOENT') return json(res, 500, { error: 'Lỗi máy chủ.' });
+    }
   }
   const id = /^\/api\/products\/(\d+)$/.exec(path)?.[1];
   if ((req.method === 'POST' && path === '/api/products') || (req.method === 'PUT' && id)) {
