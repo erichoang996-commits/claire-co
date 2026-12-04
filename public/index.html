@@ -90,15 +90,36 @@
     <a id="admin-link" href="./admin" data-copy="admin">Quản trị</a>
   </nav>
 </footer>
-<dialog id="bag-dialog"><div class="dialog-head"><h2 data-copy="bagTitle">Giỏ hàng</h2><form method="dialog"><button type="submit" aria-label="Đóng">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-</button></form></div><div id="bag-items"></div></dialog>
-<template id="add-icon">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-</template>
-<template id="remove-icon">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-3 0-1 13H8L7 7m3 0V4h4v3m-3 4v5m2-5v5"/></svg>
-</template>
-<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="quick-dialog" class="drawer drawer-left" aria-labelledby="quick-heading">
+  <header class="drawer-head">
+    <h2 id="quick-heading" data-copy="quick">Xem nhanh</h2>
+    <form method="dialog"><button type="submit" data-copy="close">Đóng</button></form>
+  </header>
+  <form id="quick-form" class="drawer-content">
+    <div id="quick-product"></div>
+    <fieldset id="quick-sizes">
+      <legend data-copy="size">Kích cỡ VN</legend>
+      <div id="size-options" class="size-options"></div>
+    </fieldset>
+    <button class="drawer-primary" data-copy="add" type="submit">Thêm vào giỏ</button>
+  </form>
+</dialog>
+<dialog id="bag-dialog" class="drawer drawer-right" aria-labelledby="bag-heading">
+  <header class="drawer-head">
+    <h2 id="bag-heading" data-copy="bagTitle">Giỏ hàng</h2>
+    <form method="dialog"><button type="submit" data-copy="close">Đóng</button></form>
+  </header>
+  <div class="drawer-content bag-content">
+    <div id="bag-items"></div>
+    <section id="bag-suggestion" class="bag-suggestion" hidden>
+      <h3 data-copy="suggestion">Có thể bạn sẽ thích</h3>
+      <div id="suggested-product"></div>
+    </section>
+  </div>
+  <div class="drawer-summary">
+    <div id="bag-total" class="bag-total" hidden><span data-copy="total">Tạm tính</span><strong id="subtotal"></strong></div>
+    <form method="dialog"><button class="drawer-primary" type="submit" data-copy="continueShopping">Tiếp tục xem sản phẩm</button></form>
+  </div>
+</dialog>
 </body>
 </html>

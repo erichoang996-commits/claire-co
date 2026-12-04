@@ -4,7 +4,7 @@ const copy = {
     bagTitle: 'Giỏ hàng', heroTitle: 'Từ phố\nvề nhà.', explore: 'Khám phá bộ sưu tập ↗',
     heroTag: 'NỮ / NAM / TRẺ EM / ĐỒ NGỦ', shopByCategory: 'Mua theo danh mục',
     collection: 'Bộ sưu tập', admin: 'Quản trị', about: 'Về CLAIRE & CO.', legal: 'Thông tin pháp lý', privacy: 'Chính sách quyền riêng tư', add: 'Thêm vào giỏ', size: 'Kích cỡ VN',
-    empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', added: 'Đã thêm vào giỏ.',
+    empty: 'Giỏ hàng đang trống.', remove: 'Xóa', total: 'Tạm tính', quick: 'Xem nhanh', suggestion: 'Có thể bạn sẽ thích', continueShopping: 'Tiếp tục xem sản phẩm', increase: 'Tăng số lượng', decrease: 'Giảm số lượng',
     unavailable: 'Chưa có sản phẩm trong danh mục này.', error: 'Không tải được sản phẩm. Vui lòng thử lại.', close: 'Đóng'
   },
   en: {
@@ -12,7 +12,7 @@ const copy = {
     bagTitle: 'Shopping bag', heroTitle: 'From street\nto home.', explore: 'Explore the collection ↗',
     heroTag: 'WOMEN / MEN / KIDS / SLEEPWEAR', shopByCategory: 'Shop by category',
     collection: 'The collection', admin: 'Admin', about: 'About CLAIRE & CO.', legal: 'Legal', privacy: 'Privacy Policy', add: 'Add to bag', size: 'VN size',
-    empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', added: 'Added to your bag.',
+    empty: 'Your shopping bag is empty.', remove: 'Remove', total: 'Subtotal', quick: 'Quick view', suggestion: 'You may also like', continueShopping: 'Continue browsing', increase: 'Increase quantity', decrease: 'Decrease quantity',
     unavailable: 'No products in this collection yet.', error: 'Products could not be loaded. Please try again.', close: 'Close'
   }
 };
@@ -29,7 +29,9 @@ try {
 let category = 'all';
 let products = [];
 let loadFailed = false;
-let toastTimer;
+let selectedProduct;
+const quickDialog = get('quick-dialog');
+const bagDialog = get('bag-dialog');
 const labels = () => copy[language];
 const money = price => new Intl.NumberFormat(language === 'vi' ? 'vi-VN' : 'en-VN', {
   style: 'currency', currency: 'VND'
@@ -41,6 +43,33 @@ function element(tag, text, className) {
   return node;
 }
 
+function productPhoto(product, className, describe = false) {
+  const photo = element('div', '', className);
+  if (product.image) {
+    const image = element('img');
+    image.src = product.image.startsWith('/images/') ? '.' + product.image : product.image;
+    image.alt = describe ? product[language] : '';
+    image.loading = 'lazy';
+    photo.append(image);
+  }
+  return photo;
+}
+
+function productDetails(product, heading, className) {
+  const detail = element('div', '', className);
+  detail.append(element(heading, product[language]), element('p', money(product.price)));
+  return detail;
+}
+
+function quickButton(product, className) {
+  const button = element('button', labels().quick, className);
+  button.type = 'button';
+  button.setAttribute('aria-label', labels().quick + ' — ' + product[language]);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.addEventListener('click', () => openQuickView(product));
+  return button;
+}
+
 function renderProducts() {
   const grid = get('products');
   grid.replaceChildren();
@@ -48,38 +77,35 @@ function renderProducts() {
   if (!shown.length) grid.append(element('p', loadFailed ? labels().error : labels().unavailable));
   for (const product of shown) {
     const card = element('article', '', 'product');
-    const photo = element('div', '', 'product-photo');
-    if (product.image) {
-      const image = element('img');
-      image.src = product.image.startsWith('/images/') ? '.' + product.image : product.image;
-      image.alt = product[language];
-      image.loading = 'lazy';
-      photo.append(image);
-    }
-    const detail = element('div', '', 'product-detail');
-    detail.append(element('h3', product[language]), element('p', money(product.price)));
-    const form = element('form', '', 'buy');
-    const size = element('select');
-    size.setAttribute('aria-label', labels().size + ' — ' + product[language]);
-    for (const value of product.sizes) size.add(new Option(value, value));
-    const add = element('button', labels().add, 'icon-action');
-    add.prepend(get('add-icon').content.cloneNode(true));
-    form.append(size, add);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const existing = bag.find(item => item.id === product.id && item.size === size.value);
-      if (existing) existing.quantity += 1;
-      else bag.push({ id: product.id, size: size.value, quantity: 1 });
-      saveBag();
-      clearTimeout(toastTimer);
-      get('toast').textContent = labels().added;
-      get('toast').hidden = false;
-      toastTimer = setTimeout(() => { get('toast').hidden = true; }, 2500);
-    });
-    card.append(photo, detail, form);
+    const photo = productPhoto(product, 'product-photo');
+    photo.append(quickButton(product, 'quick-trigger'));
+    card.append(photo, productDetails(product, 'h3', 'product-detail'));
     grid.append(card);
   }
 }
+
+function openQuickView(product) {
+  selectedProduct = product;
+  get('quick-product').replaceChildren(
+    productPhoto(product, 'quick-photo', true),
+    productDetails(product, 'h3', 'quick-detail')
+  );
+  const options = get('size-options');
+  options.replaceChildren();
+  for (const size of product.sizes) {
+    const label = element('label');
+    const input = element('input');
+    input.type = 'radio';
+    input.name = 'size';
+    input.value = size;
+    input.required = true;
+    label.append(input, element('span', size));
+    options.append(label);
+  }
+  if (bagDialog.open) bagDialog.close();
+  quickDialog.showModal();
+}
+
 function renderBag() {
   const panel = get('bag-items');
   panel.replaceChildren();
@@ -88,29 +114,82 @@ function renderBag() {
     return product && Number.isSafeInteger(item.quantity) && item.quantity > 0 ? [{ item, product }] : [];
   });
   get('count').textContent = valid.reduce((sum, { item }) => sum + item.quantity, 0);
-  if (!valid.length) {
-    panel.append(element('p', labels().empty));
-    return;
-  }
+  get('bag-total').hidden = !valid.length;
+  get('subtotal').textContent = money(valid.reduce((sum, { product, item }) => sum + product.price * item.quantity, 0));
+  if (!valid.length) panel.append(element('p', labels().empty, 'bag-empty'));
   for (const { item, product } of valid) {
-    const row = element('div', '', 'bag-row');
-    const remove = element('button', labels().remove, 'icon-action');
-    remove.prepend(get('remove-icon').content.cloneNode(true));
+    const row = element('article', '', 'bag-row');
+    const detail = productDetails(product, 'h3', 'bag-item-detail');
+    detail.append(element('p', labels().size + ' ' + item.size));
+    const controls = element('div', '', 'bag-controls');
+    const quantity = element('div', '', 'quantity');
+    const quantityButtons = [[-1, '−', labels().decrease], [1, '+', labels().increase]];
+    for (const [change, symbol, name] of quantityButtons) {
+      const button = element('button', symbol);
+      button.type = 'button';
+      button.setAttribute('aria-label', name + ' — ' + product[language] + ', ' + item.size);
+      button.dataset.quantity = String(change);
+      button.disabled = change < 0 && item.quantity <= 1;
+      button.addEventListener('click', () => {
+        const index = Array.from(panel.children).indexOf(row);
+        item.quantity += change;
+        saveBag();
+        const updatedRow = panel.children[index];
+        const updatedButton = updatedRow.querySelector('[data-quantity="' + change + '"]');
+        (updatedButton.disabled ? updatedRow.querySelector('[data-quantity="1"]') : updatedButton).focus();
+      });
+      quantity.append(button);
+      if (change < 0) quantity.append(element('span', String(item.quantity)));
+    }
+    const remove = element('button', labels().remove, 'remove-item');
+    remove.type = 'button';
     remove.addEventListener('click', () => {
       bag = bag.filter(entry => entry !== item);
       saveBag();
+      (panel.querySelector('button:not([disabled])') || bagDialog.querySelector('button')).focus();
     });
-    row.append(element('p', product[language] + ' · ' + item.size + ' × ' + item.quantity),
-      element('span', money(product.price * item.quantity)), remove);
+    controls.append(quantity, remove);
+    detail.append(controls);
+    row.append(productPhoto(product, 'bag-thumbnail'), detail);
     panel.append(row);
   }
-  panel.append(element('strong', labels().total + ' · ' +
-    money(valid.reduce((sum, { product, item }) => sum + product.price * item.quantity, 0))));
+  const lastProduct = valid.at(-1)?.product;
+  const alternatives = products.filter(product => !valid.some(entry => entry.product.id === product.id));
+  const suggestion = lastProduct && (alternatives.find(product => product.category === lastProduct.category) || alternatives[0]);
+  get('bag-suggestion').hidden = !suggestion;
+  if (suggestion) {
+    const detail = productDetails(suggestion, 'h4', 'bag-item-detail');
+    detail.append(quickButton(suggestion, 'suggestion-trigger'));
+    get('suggested-product').replaceChildren(productPhoto(suggestion, 'bag-thumbnail'), detail);
+  } else {
+    get('suggested-product').replaceChildren();
+  }
 }
+
 function saveBag() {
   localStorage.setItem('claire-bag', JSON.stringify(bag));
   renderBag();
 }
+
+get('quick-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const size = new FormData(event.currentTarget).get('size');
+  if (!selectedProduct?.sizes.includes(size)) return;
+  const existing = bag.find(item => item?.id === selectedProduct.id && item.size === size &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0);
+  if (existing) existing.quantity += 1;
+  else bag.push({ id: selectedProduct.id, size, quantity: 1 });
+  saveBag();
+  quickDialog.close();
+  bagDialog.showModal();
+});
+
+for (const dialog of [quickDialog, bagDialog]) {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 function render() {
   document.documentElement.lang = language;
   get('footer-links').setAttribute('aria-label', language === 'vi' ? 'Thông tin' : 'Information');
@@ -121,7 +200,6 @@ function render() {
   for (const button of languageButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   }
-  get('bag-dialog').querySelector('button').setAttribute('aria-label', labels().close);
   for (const button of get('filters').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === category));
   }
@@ -140,7 +218,7 @@ for (const button of languageButtons) {
     render();
   });
 }
-get('bag').addEventListener('click', () => get('bag-dialog').showModal());
+get('bag').addEventListener('click', () => bagDialog.showModal());
 try {
   const staticCatalog = document.querySelector('meta[name="claire-static-catalog"]');
   const response = await fetch(staticCatalog ? './catalog.json' : './api/products');
