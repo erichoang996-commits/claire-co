@@ -39,11 +39,35 @@
 </header>
 <main>
   <section class="hero">
-    <img src="./images/hero.webp" alt="">
+    <picture class="hero-art">
+      <source media="(max-width: 720px)" srcset="./images/hero-mobile.webp">
+      <img src="./images/hero.webp" alt="" fetchpriority="high">
+    </picture>
     <div class="hero-copy">
-      <p data-copy="heroTag">STREETWEAR / SLEEPWEAR</p>
+      <p data-copy="heroTag">NỮ / NAM / TRẺ EM / ĐỒ NGỦ</p>
       <h1 data-copy="heroTitle">Từ phố<br>về nhà.</h1>
       <a class="cta" href="#collection" data-filter="all" data-copy="explore">Khám phá bộ sưu tập ↗</a>
+    </div>
+  </section>
+  <section class="category-showcase" aria-labelledby="category-title">
+    <h2 id="category-title" data-copy="shopByCategory">Mua theo danh mục</h2>
+    <div class="category-grid">
+      <a href="#collection" class="category-card" data-filter="women">
+        <img src="./images/women-utility.webp" alt="" loading="lazy" width="620" height="620">
+        <span data-copy="women">Nữ</span><span aria-hidden="true">↗</span>
+      </a>
+      <a href="#collection" class="category-card" data-filter="men">
+        <img src="./images/men-bomber.webp" alt="" loading="lazy" width="620" height="620">
+        <span data-copy="men">Nam</span><span aria-hidden="true">↗</span>
+      </a>
+      <a href="#collection" class="category-card" data-filter="kids">
+        <img src="./images/kids-oat.webp" alt="" loading="lazy" width="620" height="620">
+        <span data-copy="kids">Trẻ em</span><span aria-hidden="true">↗</span>
+      </a>
+      <a href="#collection" class="category-card" data-filter="sleepwear">
+        <img src="./images/sleepwear-cloud.webp" alt="" loading="lazy" width="620" height="620">
+        <span data-copy="sleepwear">Đồ ngủ</span><span aria-hidden="true">↗</span>
+      </a>
     </div>
   </section>
   <section class="collection" id="collection">

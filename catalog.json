@@ -63,5 +63,57 @@
       "L"
     ],
     "image": "/images/slate.webp"
+  },
+  {
+    "id": 6,
+    "vi": "Bộ áo utility và chân váy xếp ly",
+    "en": "Utility Jacket & Pleated Skirt Set",
+    "category": "women",
+    "price": 990000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/women-utility.webp"
+  },
+  {
+    "id": 7,
+    "vi": "Bộ bomber đen dáng rộng",
+    "en": "Black Oversized Bomber Set",
+    "category": "men",
+    "price": 1190000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/men-bomber.webp"
+  },
+  {
+    "id": 8,
+    "vi": "Bộ hoodie trẻ em màu be",
+    "en": "Oat Kids’ Hoodie Set",
+    "category": "kids",
+    "price": 540000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/kids-oat.webp"
+  },
+  {
+    "id": 9,
+    "vi": "Bộ ngủ viền đen Cloud",
+    "en": "Cloud Contrast-Trim Pajama Set",
+    "category": "sleepwear",
+    "price": 690000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "image": "/images/sleepwear-cloud.webp"
   }
 ]
